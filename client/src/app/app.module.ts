@@ -1,15 +1,19 @@
-import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-
-import { AppComponent } from './app.component';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-
-import { MatButtonModule, MatCardModule, MatInputModule, MatListModule, MatToolbarModule, MatDatepickerModule, MatNativeDateModule } from '@angular/material';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
-import { OktaCallbackComponent, OktaAuthModule } from '@okta/okta-angular';
-import { AuthInterceptor } from './shared/okta/auth.interceptor';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { AuthGuard, authHttpInterceptorFn, provideAuth0 } from '@auth0/auth0-angular';
+
+import { auth0 } from './auth.config';
+import { AppComponent } from './app.component';
 import { HomeComponent } from './home/home.component';
 import { BookListComponent } from './book-list/book-list.component';
 import { BookEditComponent } from './book-edit/book-edit.component';
@@ -23,60 +27,47 @@ const appRoutes: Routes = [
   },
   {
     path: 'books',
-    component: BookListComponent
+    component: BookListComponent,
+    canActivate: [AuthGuard]
   },
   {
     path: 'books/:id',
-    component: BookViewComponent
+    component: BookViewComponent,
+    canActivate: [AuthGuard]
   },
   {
     path: 'book-list',
-    component: BookListComponent
+    component: BookListComponent,
+    canActivate: [AuthGuard]
   },
   {
     path: 'book-add',
-    component: BookEditComponent
+    component: BookEditComponent,
+    canActivate: [AuthGuard]
   },
   {
     path: 'book-edit/:id',
-    component: BookEditComponent
-  },
-  {
-    path: 'implicit/callback',
-    component: OktaCallbackComponent
+    component: BookEditComponent,
+    canActivate: [AuthGuard]
   }
 ];
 
-const config = {
-  issuer: 'https://dev-624781.oktapreview.com/oauth2/default',
-  redirectUri: 'http://localhost:4200/implicit/callback',
-  clientId: '0oagzjpf9cSb08eS90h7'
-};
-
 @NgModule({
-  declarations: [
-    AppComponent,
-    HomeComponent,
-    BookListComponent,
-    BookEditComponent,
-    BookViewComponent
-  ],
+  declarations: [AppComponent, HomeComponent, BookListComponent, BookEditComponent, BookViewComponent],
   imports: [
-    BrowserModule,
-    HttpClientModule,
-    BrowserAnimationsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatInputModule,
-    MatListModule,
-    MatToolbarModule,
-	MatDatepickerModule, MatNativeDateModule,
-    FormsModule,
-    RouterModule.forRoot(appRoutes),
-    OktaAuthModule.initAuth(config)
+    BrowserModule, FormsModule, RouterModule.forRoot(appRoutes),
+    MatButtonModule, MatCardModule, MatInputModule, MatListModule,
+    MatToolbarModule, MatDatepickerModule, MatNativeDateModule
   ],
-  providers: [{provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true}],
+  providers: [
+    provideAuth0({
+      domain: auth0.domain,
+      clientId: auth0.clientId,
+      authorizationParams: { redirect_uri: window.location.origin, audience: auth0.audience },
+      httpInterceptor: { allowedList: ['http://localhost:8080/*'] }
+    }),
+    provideHttpClient(withInterceptors([authHttpInterceptorFn]))
+  ],
   bootstrap: [AppComponent]
 })
-export class AppModule {
-}
+export class AppModule {}

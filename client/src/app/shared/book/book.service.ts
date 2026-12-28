@@ -5,14 +5,14 @@ import { Observable } from 'rxjs';
 @Injectable({providedIn: 'root'})
 export class BookService {
 
-	public API = '//localhost:8080';
+	public API = 'http://localhost:8080';
   public BOOK_API = this.API + '/books';
 
   constructor(private http: HttpClient) {
   }
 
   getAll(): Observable<any> {
-    return this.http.get('//localhost:8080/cool-books');
+    return this.http.get(this.API + '/cool-books');
   }
   
   get(id: string) {

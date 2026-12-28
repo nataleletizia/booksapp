@@ -1,9 +1,9 @@
 <mat-card>
   <mat-card-content>
-    <button mat-raised-button color="accent" *ngIf="!isAuthenticated"
-            (click)="oktaAuth.loginRedirect()">Login
+    <button mat-raised-button color="accent" *ngIf="(auth.isAuthenticated$ | async) === false"
+            (click)="auth.loginWithRedirect()">Login
     </button>
-    <button mat-raised-button color="accent" *ngIf="isAuthenticated"
+    <button mat-raised-button color="accent" *ngIf="auth.isAuthenticated$ | async"
             [routerLink]="['/book-list']">Book List
     </button>
   </mat-card-content>

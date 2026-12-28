@@ -3,8 +3,8 @@
   <mat-card-content>
     <mat-list>
       <mat-list-item *ngFor="let book of books">
-        <img mat-list-avatar src="{{book.giphyUrl}}" alt="{{book.title}}">
-        <h3 mat-line>
+        <img matListItemAvatar src="{{book.giphyUrl}}" alt="{{book.title}}">
+        <h3 matListItemTitle>
           <a mat-button [routerLink]="['/book-edit', book.id]"> Title: {{book.title}}</a>
 		  
         </h3>
