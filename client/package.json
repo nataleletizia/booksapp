@@ -26,5 +26,8 @@
     "@angular/cli": "^22.0.0",
     "@angular/compiler-cli": "^22.0.0",
     "typescript": "~6.0.0"
+  },
+  "overrides": {
+    "domutils": "^4.1.0" 
   }
 }
